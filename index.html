@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeSAFE — SOS Emergency Experience</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            besafe: {
+              green: '#16A34A',
+              light: '#22C55E',
+              mint: '#ECFDF5',
+              red: '#EF4444',
+              dark: '#1F2937',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base styling & soft mint-to-white page backdrop */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f3f7f5 0%, #ffffff 45%, #e6f9ed 100%);
+      color: #1F2937;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Subtle phone shadow for desktop framing */
+    .phone-frame {
+      box-shadow:
+        0 25px 60px -15px rgba(15, 23, 42, 0.22),
+        0 0 0 10px #1f2421,
+        0 0 0 12px #d4d4d8;
+    }
+
+    @media (max-width: 639px) {
+      .phone-frame {
+        box-shadow: none;
+        border-radius: 0 !important;
+        height: 100dvh !important;
+        max-height: none !important;
+        width: 100% !important;
+      }
+    }
+
+    /* SOS pulsing radial glow animation */
+    @keyframes sosPulse {
+      0% {
+        box-shadow:
+          0 0 0 0 rgba(239, 68, 68, 0.55),
+          0 0 35px 15px rgba(239, 68, 68, 0.38),
+          0 0 65px 30px rgba(239, 68, 68, 0.18);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow:
+          0 0 0 18px rgba(239, 68, 68, 0.25),
+          0 0 55px 25px rgba(239, 68, 68, 0.45),
+          0 0 90px 42px rgba(239, 68, 68, 0.22);
+        transform: scale(1.035);
+      }
+      100% {
+        box-shadow:
+          0 0 0 0 rgba(239, 68, 68, 0.55),
+          0 0 35px 15px rgba(239, 68, 68, 0.38),
+          0 0 65px 30px rgba(239, 68, 68, 0.18);
+        transform: scale(1);
+      }
+    }
+
+    .sos-active-glow {
+      animation: sosPulse 1.6s ease-in-out infinite;
+    }
+
+    /* Subtle breathing glow for idle SOS button */
+    @keyframes sosIdle {
+      0%, 100% { box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 14px 32px -4px rgba(239, 68, 68, 0.6); }
+    }
+
+    .sos-idle-btn {
+      animation: sosIdle 2.8s ease-in-out infinite;
+    }
+
+    /* Alarm flashing overlay */
+    @keyframes sirenFlash {
+      0%, 100% { background-color: rgba(239, 68, 68, 0); }
+      50% { background-color: rgba(239, 68, 68, 0.16); }
+    }
+
+    .alarm-flashing {
+      animation: sirenFlash 0.55s ease-in-out infinite;
+    }
+
+    /* Live location pin pulse */
+    @keyframes pinPulse {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .pin-ring {
+      animation: pinPulse 1.8s ease-out infinite;
+    }
+
+    /* Custom scrollbar inside app */
+    .app-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .app-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+
+    /* Press & hold button text unselectable */
+    .no-select {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Smooth tab view fade */
+    .view-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:py-8 sm:px-4">
+
+  <!-- Desktop subtle heading above phone -->
+  <div class="w-full flex flex-col items-center justify-center">
+    <div class="hidden sm:flex items-center gap-2 mb-5">
+      <span class="inline-block w-2 h-2 rounded-full bg-besafe-green animate-pulse"></span>
+      <p class="text-sm font-semibold tracking-tight text-slate-700">SOS Emergency Experience</p>
+    </div>
+
+    <!-- Mobile App Frame -->
+    <div id="appFrame" class="phone-frame relative w-full sm:w-[390px] h-[100dvh] sm:h-[812px] sm:rounded-[44px] bg-white overflow-hidden flex flex-col select-none">
+
+      <!-- Subtle Vector Street-Map Background -->
+      <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden bg-[#f4f7f5]">
+        <svg class="w-full h-full opacity-90" viewBox="0 0 400 840" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <!-- Parks / soft green zones -->
+          <polygon points="0,0 130,0 90,170 0,130" fill="#e6f4ea" />
+          <polygon points="270,50 400,20 400,230 240,180" fill="#e9f7ed" />
+          <polygon points="0,560 170,610 120,840 0,840" fill="#e6f4ea" />
+          <polygon points="290,520 400,490 400,720 260,670" fill="#e9f7ed" />
+          <!-- Water tint corner -->
+          <path d="M 100,840 Q 170,740 240,770 T 400,730 L 400,840 Z" fill="#dff0f8" opacity="0.65" />
+          <!-- Major roads -->
+          <path d="M -20,160 L 420,90" stroke="#ffffff" stroke-width="14" />
+          <path d="M -20,380 L 420,280" stroke="#ffffff" stroke-width="16" />
+          <path d="M -20,620 L 420,510" stroke="#ffffff" stroke-width="14" />
+          <path d="M 90,-20 L 180,860" stroke="#ffffff" stroke-width="14" />
+          <path d="M 290,-20 L 210,860" stroke="#ffffff" stroke-width="12" />
+          <path d="M -10,270 L 420,440" stroke="#ffffff" stroke-width="9" />
+          <!-- Secondary streets -->
+          <path d="M 40,-10 L 40,860" stroke="#ffffff" stroke-width="5" opacity="0.8" />
+          <path d="M 340,-10 L 370,860" stroke="#ffffff" stroke-width="5" opacity="0.8" />
+          <path d="M -10,490 L 420,680" stroke="#fdf6e3" stroke-width="8" opacity="0.75" />
+          <path d="M 140,210 L 310,160 L 340,340 L 170,390 Z" fill="none" stroke="#ffffff" stroke-width="6" />
+          <!-- Subtle street borders -->
+          <path d="M -20,380 L 420,280" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="10 10" opacity="0.5" />
+        </svg>
+      </div>
+
+      <!-- Flashing Alarm Overlay (shown when Alarm toggle is ON during SOS) -->
+      <div id="alarmOverlay" class="hidden absolute inset-0 pointer-events-none z-40"></div>
+
+      <!-- Top iOS-style Status Bar (cosmetic for desktop framing) -->
+      <div class="hidden sm:flex relative z-20 items-center justify-between px-7 pt-3 pb-1 text-[12px] font-semibold text-gray-900">
+        <span>9:41</span>
+        <!-- Dynamic Island / Notch -->
+        <div class="w-24 h-5 bg-[#1f2421] rounded-full mx-auto -mt-1"></div>
+        <div class="flex items-center gap-1.5">
+          <!-- Signal -->
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="16" width="3" height="6" rx="1"/><rect x="7" y="12" width="3" height="10" rx="1"/><rect x="12" y="8" width="3" height="14" rx="1"/><rect x="17" y="4" width="3" height="18" rx="1"/></svg>
+          <!-- Wifi -->
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+          <!-- Battery -->
+          <div class="w-5 h-2.5 border border-gray-900 rounded-[3px] p-[1px] flex items-center">
+            <div class="w-full h-full bg-gray-900 rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- App Header -->
+      <header class="relative z-20 flex items-center justify-between px-5 pt-3 pb-2">
+        <!-- Hamburger Menu -->
+        <button id="menuBtn" aria-label="Open menu" class="p-2 -ml-2 rounded-xl text-gray-800 hover:bg-white/70 active:scale-95 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="16" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+
+        <!-- Centered BeSAFE Shield Logo & Wordmark -->
+        <button id="logoHomeBtn" class="flex flex-col items-center focus:outline-none group">
+          <svg class="w-10 h-10 drop-shadow-sm group-active:scale-95 transition" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 3L7 10V23C7 33.8 14.2 42.9 24 46C33.8 42.9 41 33.8 41 23V10L24 3Z" fill="url(#shieldGrad)" />
+            <path d="M24 5.5L9.5 11.4V23C9.5 32.3 15.6 40.3 24 43.3C32.4 40.3 38.5 32.3 38.5 23V11.4L24 5.5Z" stroke="#86EFAC" stroke-width="1.2" opacity="0.6" />
+            <!-- Heart + person emblem inside shield -->
+            <path d="M24 31C24 31 15 25.4 15 19.6C15 16.9 17.1 14.8 19.8 14.8C21.5 14.8 23.1 15.7 24 17C24.9 15.7 26.5 14.8 28.2 14.8C30.9 14.8 33 16.9 33 19.6C33 25.4 24 31 24 31Z" stroke="white" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M24 20V28M21 24H27" stroke="white" stroke-width="2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="shieldGrad" x1="24" y1="3" x2="24" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22C55E" />
+                <stop offset="1" stop-color="#15803D" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="text-[17px] font-extrabold tracking-tight text-besafe-dark leading-none mt-1">BeSAFE</span>
+        </button>
+
+        <!-- Notification Bell -->
+        <button id="bellBtn" aria-label="Notifications" class="relative p-2 -mr-2 rounded-xl text-gray-800 hover:bg-white/70 active:scale-95 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span id="notifDot" class="absolute top-2 right-2 w-2 h-2 bg-besafe-red rounded-full ring-2 ring-white"></span>
+        </button>
+      </header>
+
+      <!-- Main Scrollable Viewport -->
+      <main class="relative z-10 flex-1 overflow-y-auto app-scroll px-5 pb-24 flex flex-col">
+
+        <!-- ================= VIEW 1: HOME (DEFAULT) ================= -->
+        <section id="view-home" class="view-panel flex-1 flex flex-col items-center justify-between pt-4 pb-2">
+          <!-- Upper SOS Section -->
+          <div class="flex flex-col items-center mt-4 sm:mt-8">
+            <button id="sosTriggerBtn" class="sos-idle-btn w-40 h-40 rounded-full bg-besafe-red text-white flex flex-col items-center justify-center active:scale-95 transition-transform duration-150 focus:outline-none cursor-pointer">
+              <span class="text-[42px] font-extrabold tracking-wide leading-none">SOS</span>
+            </button>
+
+            <div class="flex items-center gap-1.5 mt-6 text-gray-700 text-[13px] font-medium text-center max-w-[230px] leading-snug">
+              <svg class="w-4 h-4 text-gray-600 shrink-0 -mt-3" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.426 2.574a1 1 0 0 0-1.05-.216l-17 6.5a1 1 0 0 0-.055 1.848l6.87 2.944 2.944 6.87a1 1 0 0 0 1.848-.055l6.5-17a1 1 0 0 0-.057-1.05v.159z" />
+              </svg>
+              <span>Tap to send alert to your<br/>trusted circle</span>
+            </div>
+          </div>
+
+          <!-- 2x2 Grid of Feature Cards -->
+          <div class="w-full grid grid-cols-2 gap-3.5 mt-8">
+            <!-- Card 1: Safe guard booking -->
+            <button data-action="safeguard" class="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] border border-white hover:shadow-md active:scale-[0.98] transition text-left flex flex-col justify-center items-center text-center min-h-[96px]">
+              <div class="flex items-center gap-1.5 text-gray-900 font-semibold text-[13.5px] leading-tight">
+                <svg class="w-4 h-4 shrink-0 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm3.5 7.5c0-1.66-1.57-3-3.5-3s-3.5 1.34-3.5 3v.5h7v-.5z"/>
+                </svg>
+                <span>Safe guard</span>
+              </div>
+              <span class="text-gray-900 font-semibold text-[13.5px] leading-tight mt-0.5">booking</span>
+            </button>
+
+            <!-- Card 2: Live tracking -->
+            <button data-tab="location" class="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] border border-white hover:shadow-md active:scale-[0.98] transition text-left flex flex-col justify-center items-center text-center min-h-[96px]">
+              <div class="flex items-center gap-1.5 text-gray-900 font-semibold text-[13.5px] leading-tight">
+                <svg class="w-4 h-4 shrink-0 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+                </svg>
+                <span>Live</span>
+              </div>
+              <span class="text-gray-900 font-semibold text-[13.5px] leading-tight mt-0.5">tracking</span>
+            </button>
+
+            <!-- Card 3: Unsafe area alerts -->
+            <button data-action="unsafe" class="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] border border-white hover:shadow-md active:scale-[0.98] transition text-left flex flex-col justify-center items-center text-center min-h-[96px]">
+              <div class="flex items-center gap-1.5 text-gray-900 font-semibold text-[13.5px] leading-tight">
+                <svg class="w-4 h-4 shrink-0 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+                <span>Unsafe</span>
+              </div>
+              <span class="text-gray-900 font-semibold text-[13.5px] leading-tight mt-0.5">area alerts</span>
+            </button>
+
+            <!-- Card 4: Connect smartwatch -->
+            <button data-tab="smartwatch" class="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] border border-white hover:shadow-md active:scale-[0.98] transition text-left flex flex-col justify-center items-center text-center min-h-[96px]">
+              <div class="flex items-center gap-1.5 text-gray-900 font-semibold text-[13.5px] leading-tight">
+                <svg class="w-4 h-4 shrink-0 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M16 2H8v3.1C6.8 5.5 6 6.6 6 8v8c0 1.4.8 2.5 2 2.9V22h8v-3.1c1.2-.4 2-1.5 2-2.9V8c0-1.4-.8-2.5-2-2.9V2z"/>
+                </svg>
+                <span>Connect</span>
+              </div>
+              <span class="text-gray-900 font-semibold text-[13.5px] leading-tight mt-0.5">smartwatch</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: ACTIVE SOS SCREEN ================= -->
+        <section id="view-sos" class="hidden view-panel flex-1 flex flex-col items-center justify-between pt-3 pb-2">
+          <!-- Glowing Countdown Circle -->
+          <div class="flex flex-col items-center mt-4 sm:mt-6">
+            <div id="sosCountdownCircle" class="sos-active-glow w-36 h-36 rounded-full bg-besafe-red text-white flex flex-col items-center justify-center text-center px-3 transition-all">
+              <span id="sosCountdownNum" class="text-[40px] font-extrabold leading-none tabular-nums">06</span>
+              <span id="sosCountdownLabel" class="text-[13px] font-bold mt-0.5 leading-tight">Sec</span>
+              <span id="sosCountdownSub" class="text-[11px] font-medium opacity-95 mt-0.5 leading-tight">Sending Alerts</span>
+            </div>
+
+            <!-- Press & Hold Stop SOS Button -->
+            <div class="w-full max-w-[230px] mt-10 flex flex-col items-center">
+              <button id="stopSosBtn" class="no-select relative w-full h-12 rounded-xl bg-[#9ca3af] text-white font-semibold text-[16px] overflow-hidden shadow-sm active:scale-[0.99] transition cursor-pointer">
+                <!-- Progress bar fill for 1.5s hold -->
+                <div id="stopSosProgress" class="absolute inset-y-0 left-0 w-0 bg-besafe-dark/70 transition-none"></div>
+                <span class="relative z-10">Stop SOS</span>
+              </button>
+              <p class="text-[12px] text-gray-600 font-medium mt-2">Press &amp; hold to stop sos</p>
+            </div>
+          </div>
+
+          <!-- Controls & Emergency Contacts -->
+          <div class="w-full flex flex-col gap-4 mt-6">
+            <!-- White Toggle Card -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-white flex flex-col gap-3.5">
+              <!-- Alarm Toggle -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-[15px] font-semibold text-gray-800">Alarm</span>
+                  <span id="alarmBadge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-100 text-red-600 animate-pulse">Active</span>
+                </div>
+                <button id="toggleAlarm" role="switch" aria-checked="false" class="relative w-12 h-7 rounded-full bg-[#bbf7d0] border border-[#86efac] transition-colors duration-200 p-0.5 focus:outline-none">
+                  <span class="block w-5.5 h-5.5 w-[22px] h-[22px] rounded-full bg-white shadow transform transition-transform duration-200 translate-x-0"></span>
+                </button>
+              </div>
+
+              <!-- Divider -->
+              <div class="h-px bg-gray-100"></div>
+
+              <!-- Recording Toggle -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-[15px] font-semibold text-gray-800">Recording</span>
+                  <span id="recordingBadge" class="hidden text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-red-100 text-red-600 tabular-nums">● 00:00</span>
+                </div>
+                <button id="toggleRecording" role="switch" aria-checked="true" class="relative w-12 h-7 rounded-full bg-[#22c55e] border border-[#16a34a] transition-colors duration-200 p-0.5 focus:outline-none">
+                  <span class="block w-[22px] h-[22px] rounded-full bg-white shadow transform transition-transform duration-200 translate-x-5"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Full-width Call Emergency Contacts Button -->
+            <button id="callEmergencyBtn" class="w-full h-12 rounded-2xl bg-[#f0fdf4] border border-[#86efac] px-4 flex items-center justify-between text-gray-900 font-semibold text-[14.5px] shadow-sm hover:bg-[#dcfce7] active:scale-[0.99] transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
+                </svg>
+                Call Emergency Contacts
+              </span>
+              <svg class="w-4 h-4 text-gray-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: LOCATION TAB ================= -->
+        <section id="view-location" class="hidden view-panel flex-1 flex flex-col gap-4 pt-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-gray-900">Live Tracking</h2>
+              <p class="text-xs text-gray-600">Real-time GPS location sharing</p>
+            </div>
+            <span id="gpsStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-green-100 text-besafe-green flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-besafe-green animate-pulse"></span> Live
+            </span>
+          </div>
+
+          <!-- Interactive-looking Map Card -->
+          <div class="relative w-full h-56 rounded-2xl overflow-hidden border border-white shadow-md bg-[#edf4ef]">
+            <svg class="w-full h-full" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice">
+              <rect width="360" height="220" fill="#eef5f0" />
+              <polygon points="0,0 110,0 80,100 0,80" fill="#dcfce7" />
+              <polygon points="240,120 360,100 360,220 220,220" fill="#dcfce7" />
+              <path d="M -10,140 L 380,60" stroke="#ffffff" stroke-width="10" />
+              <path d="M 110,-10 L 180,230" stroke="#ffffff" stroke-width="10" />
+              <path d="M 270,-10 L 230,230" stroke="#ffffff" stroke-width="7" />
+              <path d="M -10,70 L 380,180" stroke="#ffffff" stroke-width="6" />
+              <!-- Safe route line -->
+              <path d="M 80,160 Q 150,120 180,110 T 280,60" fill="none" stroke="#16A34A" stroke-width="3" stroke-dasharray="6 4" />
+            </svg>
+
+            <!-- Live Pin -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+              <span class="pin-ring absolute w-10 h-10 rounded-full bg-besafe-green/35"></span>
+              <span class="relative w-5 h-5 rounded-full bg-besafe-green border-2 border-white shadow-md"></span>
+            </div>
+
+            <!-- Coordinate pill -->
+            <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm rounded-xl px-3 py-2 flex items-center justify-between shadow-sm">
+              <div>
+                <p class="text-[11px] font-bold text-gray-800">Current Location</p>
+                <p class="text-[11px] text-gray-500 tabular-nums">24.8607° N, 67.0011° E · Accurate to 8m</p>
+              </div>
+              <button id="copyLinkBtn" class="px-2.5 py-1.5 rounded-lg bg-besafe-mint text-besafe-green text-[11px] font-bold hover:bg-green-100 active:scale-95 transition">
+                Copy Link
+              </button>
+            </div>
+          </div>
+
+          <!-- Share Live Location Toggle Card -->
+          <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-white flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold text-gray-900">Share with Trusted Circle</p>
+                <p class="text-xs text-gray-500">3 contacts can view your live route</p>
+              </div>
+              <button id="toggleLiveShare" role="switch" aria-checked="true" class="relative w-12 h-7 rounded-full bg-besafe-light border border-besafe-green transition-colors p-0.5">
+                <span class="block w-[22px] h-[22px] rounded-full bg-white shadow transform transition-transform translate-x-5"></span>
+              </button>
+            </div>
+            <div class="flex -space-x-2 pt-1">
+              <div class="w-8 h-8 rounded-full bg-emerald-100 border-2 border-white flex items-center justify-center text-xs font-bold text-emerald-700">AM</div>
+              <div class="w-8 h-8 rounded-full bg-sky-100 border-2 border-white flex items-center justify-center text-xs font-bold text-sky-700">SR</div>
+              <div class="w-8 h-8 rounded-full bg-amber-100 border-2 border-white flex items-center justify-center text-xs font-bold text-amber-700">MK</div>
+              <div class="w-8 h-8 rounded-full bg-gray-100 border-2 border-white flex items-center justify-center text-[10px] font-semibold text-gray-500">+2</div>
+            </div>
+          </div>
+
+          <!-- Quick Safety Note -->
+          <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+            </svg>
+            <p class="text-xs text-amber-900 leading-relaxed">Battery Saver is active. High-accuracy GPS automatically switches on if SOS is triggered.</p>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: SMARTWATCH TAB ================= -->
+        <section id="view-smartwatch" class="hidden view-panel flex-1 flex flex-col gap-4 pt-2">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900">Smartwatch</h2>
+            <p class="text-xs text-gray-600">Wearable SOS pairing &amp; triggers</p>
+          </div>
+
+          <!-- Connected Device Card -->
+          <div class="bg-white/95 rounded-2xl p-4 shadow-md border border-white flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-besafe-mint flex items-center justify-center text-besafe-green shrink-0">
+              <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="6" y="6" width="12" height="12" rx="3" />
+                <path d="M9 6V3h6v3M9 18v3h6v-3" />
+                <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-gray-900 text-sm truncate">BeSAFE Watch S2</h3>
+                <span id="watchStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-besafe-green">Connected</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-0.5">Bluetooth 5.3 · Synced just now</p>
+              <!-- Battery Bar -->
+              <div class="flex items-center gap-2 mt-2.5">
+                <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div class="h-full w-[82%] bg-besafe-green rounded-full"></div>
+                </div>
+                <span class="text-[11px] font-bold text-gray-700 tabular-nums">82%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gesture Settings Card -->
+          <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-white flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold text-gray-900">Shake for SOS</p>
+                <p class="text-xs text-gray-500">Shake wrist firmly 3 times to alert</p>
+              </div>
+              <button data-generic-toggle="true" role="switch" aria-checked="true" class="relative w-12 h-7 rounded-full bg-besafe-light border border-besafe-green transition-colors p-0.5">
+                <span class="block w-[22px] h-[22px] rounded-full bg-white shadow transform transition-transform translate-x-5"></span>
+              </button>
+            </div>
+
+            <div class="h-px bg-gray-100"></div>
+
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold text-gray-900">Fall Detection</p>
+                <p class="text-xs text-gray-500">Auto-trigger SOS if no movement</p>
+              </div>
+              <button data-generic-toggle="true" role="switch" aria-checked="true" class="relative w-12 h-7 rounded-full bg-besafe-light border border-besafe-green transition-colors p-0.5">
+                <span class="block w-[22px] h-[22px] rounded-full bg-white shadow transform transition-transform translate-x-5"></span>
+              </button>
+            </div>
+
+            <div class="h-px bg-gray-100"></div>
+
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold text-gray-900">Silent Haptic Alert</p>
+                <p class="text-xs text-gray-500">Discreet vibration when alert sends</p>
+              </div>
+              <button data-generic-toggle="true" role="switch" aria-checked="false" class="relative w-12 h-7 rounded-full bg-[#bbf7d0] border border-[#86efac] transition-colors p-0.5">
+                <span class="block w-[22px] h-[22px] rounded-full bg-white shadow transform transition-transform translate-x-0"></span>
+              </button>
+            </div>
+          </div>
+
+          <button id="pairWatchBtn" class="w-full py-3 rounded-2xl bg-gray-900 text-white text-sm font-semibold shadow-sm hover:bg-gray-800 active:scale-[0.99] transition">
+            Test Vibration Signal
+          </button>
+        </section>
+
+        <!-- ================= VIEW 5: CONTACTS TAB ================= -->
+        <section id="view-contacts" class="hidden view-panel flex-1 flex flex-col gap-4 pt-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-gray-900">Trusted Circle</h2>
+              <p class="text-xs text-gray-600">Notified immediately on SOS</p>
+            </div>
+            <button id="addContactBtn" class="px-3 py-1.5 rounded-xl bg-besafe-green text-white text-xs font-bold shadow-sm hover:bg-green-700 active:scale-95 transition">
+              + Add
+            </button>
+          </div>
+
+          <div id="contactsList" class="flex flex-col gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="absolute bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-100 px-3 pt-2 pb-4 sm:pb-5 flex items-center justify-around">
+        <!-- Home -->
+        <button data-nav="home" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-besafe-green transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Home</span>
+        </button>
+
+        <!-- Location -->
+        <button data-nav="location" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-500 hover:text-gray-800 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span class="text-[11px] font-medium">Location</span>
+        </button>
+
+        <!-- Smartwatch -->
+        <button data-nav="smartwatch" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-500 hover:text-gray-800 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="6" width="10" height="12" rx="2.5" />
+            <path d="M9 6V3h6v3M9 18v3h6v-3" />
+          </svg>
+          <span class="text-[11px] font-medium">Smartwatch</span>
+        </button>
+
+        <!-- Contacts -->
+        <button data-nav="contacts" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-500 hover:text-gray-800 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span class="text-[11px] font-medium">Contacts</span>
+        </button>
+      </nav>
+
+      <!-- ================= SIDE DRAWER ================= -->
+      <div id="drawerBackdrop" class="hidden absolute inset-0 z-50 bg-black/30 backdrop-blur-[2px] transition-opacity">
+        <aside id="sideDrawer" class="w-72 h-full bg-white shadow-2xl flex flex-col p-5 transform transition-transform">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-full bg-besafe-mint text-besafe-green font-extrabold flex items-center justify-center">AK</div>
+              <div>
+                <p class="font-bold text-sm text-gray-900">Ayesha Khan</p>
+                <p class="text-[11px] text-gray-500">BeSAFE Protected Member</p>
+              </div>
+            </div>
+            <button id="closeDrawerBtn" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1 text-sm font-medium text-gray-700">
+            <button data-drawer-tab="home" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-besafe-mint hover:text-besafe-green transition text-left">🏠 Home Dashboard</button>
+            <button data-drawer-tab="location" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-besafe-mint hover:text-besafe-green transition text-left">📍 Live Location</button>
+            <button data-drawer-tab="smartwatch" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-besafe-mint hover:text-besafe-green transition text-left">⌚ Paired Devices</button>
+            <button data-drawer-tab="contacts" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-besafe-mint hover:text-besafe-green transition text-left">👥 Trusted Circle</button>
+            <div class="my-2 h-px bg-gray-100"></div>
+            <button id="drawerSafeGuardBtn" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-besafe-mint hover:text-besafe-green transition text-left">🛡️ Safe Guard History</button>
+            <button id="drawerUnsafeBtn" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-besafe-mint hover:text-besafe-green transition text-left">⚠️ Caution Zone Alerts</button>
+          </div>
+
+          <div class="mt-auto bg-besafe-mint rounded-2xl p-3.5 text-xs text-emerald-900">
+            <p class="font-bold">Emergency Number: 15 / 1122</p>
+            <p class="text-emerald-700 mt-0.5">Quick-dial enabled inside SOS mode.</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ================= MODAL / BOTTOM SHEET CONTAINER ================= -->
+      <div id="modalBackdrop" class="hidden absolute inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-3">
+        <div id="modalSheet" class="w-full bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[82%] overflow-y-auto app-scroll">
+          <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4"></div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 id="modalTitle" class="text-base font-bold text-gray-900">Title</h3>
+            <button id="closeModalBtn" class="p-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div id="modalBody" class="text-sm text-gray-700"></div>
+        </div>
+      </div>
+
+      <!-- ================= TOAST MESSAGE ================= -->
+      <div id="toast" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-[60] bg-gray-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+        Notification
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ---------------- STATE ----------------
+    let currentTab = 'home';
+    let sosActive = false;
+    let sosTimer = null;
+    let sosSeconds = 6;
+
+    let alarmOn = false;
+    let audioCtx = null;
+    let sirenInterval = null;
+
+    let recordingOn = true;
+    let recInterval = null;
+    let recSeconds = 0;
+
+    let holdTimeout = null;
+    let holdStart = 0;
+    let holdAnimFrame = null;
+    const HOLD_DURATION = 1500; // 1.5 seconds press-and-hold
+
+    const contacts = [
+      { id: 1, name: 'Ammi (Mom)', relation: 'Family · Primary', phone: '+92 300 1234567', initials: 'AM', color: 'bg-emerald-100 text-emerald-700' },
+      { id: 2, name: 'Sara Raza', relation: 'Best Friend', phone: '+92 321 7654321', initials: 'SR', color: 'bg-sky-100 text-sky-700' },
+      { id: 3, name: 'Mirza Kamran', relation: 'Brother', phone: '+92 333 9876543', initials: 'MK', color: 'bg-amber-100 text-amber-700' },
+      { id: 4, name: 'Police Helpline', relation: 'Emergency Service', phone: '15', initials: '15', color: 'bg-red-100 text-red-600' },
+    ];
+
+    // ---------------- DOM ELEMENTS ----------------
+    const views = {
+      home: document.getElementById('view-home'),
+      sos: document.getElementById('view-sos'),
+      location: document.getElementById('view-location'),
+      smartwatch: document.getElementById('view-smartwatch'),
+      contacts: document.getElementById('view-contacts'),
+    };
+
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const toastEl = document.getElementById('toast');
+    const alarmOverlay = document.getElementById('alarmOverlay');
+
+    // SOS Elements
+    const sosTriggerBtn = document.getElementById('sosTriggerBtn');
+    const sosCountdownNum = document.getElementById('sosCountdownNum');
+    const sosCountdownLabel = document.getElementById('sosCountdownLabel');
+    const sosCountdownSub = document.getElementById('sosCountdownSub');
+    const stopSosBtn = document.getElementById('stopSosBtn');
+    const stopSosProgress = document.getElementById('stopSosProgress');
+    const toggleAlarmBtn = document.getElementById('toggleAlarm');
+    const alarmBadge = document.getElementById('alarmBadge');
+    const toggleRecordingBtn = document.getElementById('toggleRecording');
+    const recordingBadge = document.getElementById('recordingBadge');
+    const callEmergencyBtn = document.getElementById('callEmergencyBtn');
+
+    // Drawer & Modal
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    // ---------------- HELPERS ----------------
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+    }
+
+    function setSwitchUI(btn, isOn) {
+      btn.setAttribute('aria-checked', String(isOn));
+      const knob = btn.querySelector('span');
+      if (isOn) {
+        btn.classList.remove('bg-[#bbf7d0]', 'border-[#86efac]');
+        btn.classList.add('bg-[#22c55e]', 'border-[#16a34a]');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+      } else {
+        btn.classList.remove('bg-[#22c55e]', 'border-[#16a34a]');
+        btn.classList.add('bg-[#bbf7d0]', 'border-[#86efac]');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      Object.values(views).forEach(v => v.classList.add('hidden'));
+
+      if (tab === 'home' && sosActive) {
+        views.sos.classList.remove('hidden');
+      } else if (views[tab]) {
+        views[tab].classList.remove('hidden');
+      }
+
+      navBtns.forEach(btn => {
+        const isActive = btn.dataset.nav === tab;
+        btn.classList.toggle('text-besafe-green', isActive);
+        btn.classList.toggle('text-gray-500', !isActive);
+        const label = btn.querySelector('span');
+        if (label) {
+          label.classList.toggle('font-semibold', isActive);
+          label.classList.toggle('font-medium', !isActive);
+        }
+      });
+    }
+
+    function openModal(title, html) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = html;
+      modalBackdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.add('hidden');
+    }
+
+    // ---------------- WEB AUDIO SIREN ----------------
+    function startSiren() {
+      alarmOverlay.classList.remove('hidden');
+      alarmOverlay.classList.add('alarm-flashing');
+      alarmBadge.classList.remove('hidden');
+
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        let high = true;
+        const beep = () => {
+          if (!alarmOn || !audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = high ? 880 : 620;
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.42);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.45);
+          high = !high;
+        };
+        beep();
+        sirenInterval = setInterval(beep, 500);
+      } catch (e) {
+        // Audio API not available
+      }
+    }
+
+    function stopSiren() {
+      alarmOverlay.classList.add('hidden');
+      alarmOverlay.classList.remove('alarm-flashing');
+      alarmBadge.classList.add('hidden');
+      clearInterval(sirenInterval);
+      sirenInterval = null;
+    }
+
+    // ---------------- RECORDING TIMER ----------------
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startRecordingTimer() {
+      recSeconds = 0;
+      recordingBadge.textContent = `● 00:00`;
+      recordingBadge.classList.remove('hidden');
+      clearInterval(recInterval);
+      recInterval = setInterval(() => {
+        recSeconds++;
+        recordingBadge.textContent = `● ${formatTime(recSeconds)}`;
+      }, 1000);
+    }
+
+    function stopRecordingTimer() {
+      clearInterval(recInterval);
+      recInterval = null;
+      recordingBadge.classList.add('hidden');
+    }
+
+    // ---------------- SOS WORKFLOW ----------------
+    function triggerSOS() {
+      sosActive = true;
+      sosSeconds = 6;
+      sosCountdownNum.textContent = '06';
+      sosCountdownLabel.textContent = 'Sec';
+      sosCountdownSub.textContent = 'Sending Alerts';
+
+      switchTab('home');
+
+      if (recordingOn) {
+        setSwitchUI(toggleRecordingBtn, true);
+        startRecordingTimer();
+      }
+
+      clearInterval(sosTimer);
+      sosTimer = setInterval(() => {
+        sosSeconds--;
+        if (sosSeconds > 0) {
+          sosCountdownNum.textContent = String(sosSeconds).padStart(2, '0');
+        } else {
+          clearInterval(sosTimer);
+          sosCountdownNum.textContent = '✓';
+          sosCountdownLabel.textContent = 'Alerts Sent!';
+          sosCountdownSub.textContent = 'Trusted circle notified';
+          showToast('SOS alerts sent to 3 trusted contacts!');
+        }
+      }, 1000);
+    }
+
+    function stopSOS() {
+      sosActive = false;
+      clearInterval(sosTimer);
+      alarmOn = false;
+      setSwitchUI(toggleAlarmBtn, false);
+      stopSiren();
+      stopRecordingTimer();
+      resetHoldProgress();
+      switchTab('home');
+      showToast('SOS cancelled. You are marked safe.');
+    }
+
+    // Press & Hold logic (1.5s)
+    function resetHoldProgress() {
+      clearTimeout(holdTimeout);
+      cancelAnimationFrame(holdAnimFrame);
+      stopSosProgress.style.width = '0%';
+    }
+
+    function beginHold(e) {
+      e.preventDefault();
+      holdStart = performance.now();
+      const update = (now) => {
+        const elapsed = now - holdStart;
+        const pct = Math.min(100, (elapsed / HOLD_DURATION) * 100);
+        stopSosProgress.style.width = pct + '%';
+        if (elapsed < HOLD_DURATION) {
+          holdAnimFrame = requestAnimationFrame(update);
+        }
+      };
+      holdAnimFrame = requestAnimationFrame(update);
+      holdTimeout = setTimeout(() => {
+        stopSOS();
+      }, HOLD_DURATION);
+    }
+
+    stopSosBtn.addEventListener('mousedown', beginHold);
+    stopSosBtn.addEventListener('touchstart', beginHold, { passive: false });
+    ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(evt => {
+      stopSosBtn.addEventListener(evt, resetHoldProgress);
+    });
+
+    sosTriggerBtn.addEventListener('click', triggerSOS);
+
+    toggleAlarmBtn.addEventListener('click', () => {
+      alarmOn = !alarmOn;
+      setSwitchUI(toggleAlarmBtn, alarmOn);
+      if (alarmOn) {
+        startSiren();
+        showToast('Emergency alarm activated');
+      } else {
+        stopSiren();
+        showToast('Alarm silenced');
+      }
+    });
+
+    toggleRecordingBtn.addEventListener('click', () => {
+      recordingOn = !recordingOn;
+      setSwitchUI(toggleRecordingBtn, recordingOn);
+      if (recordingOn) {
+        startRecordingTimer();
+        showToast('Audio/video recording started');
+      } else {
+        stopRecordingTimer();
+        showToast('Recording paused');
+      }
+    });
+
+    callEmergencyBtn.addEventListener('click', () => {
+      const listHtml = contacts.map(c => `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 border border-gray-100 mb-2">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full ${c.color} font-bold text-xs flex items-center justify-center">${c.initials}</div>
+            <div>
+              <p class="font-semibold text-gray-900 text-sm">${c.name}</p>
+              <p class="text-[11px] text-gray-500">${c.phone}</p>
+            </div>
+          </div>
+          <a href="tel:${c.phone.replace(/\s+/g, '')}" onclick="showToast('Dialing ${c.name}...')" class="px-3 py-1.5 rounded-xl bg-besafe-green text-white text-xs font-bold shadow-sm">Call</a>
+        </div>
+      `).join('');
+      openModal('Emergency Quick-Dial', listHtml);
+    });
+
+    // ---------------- CONTACTS RENDER ----------------
+    function renderContacts() {
+      const container = document.getElementById('contactsList');
+      container.innerHTML = contacts.map(c => `
+        <div class="bg-white/95 rounded-2xl p-3.5 shadow-sm border border-white flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full ${c.color} font-bold text-xs flex items-center justify-center">${c.initials}</div>
+            <div>
+              <p class="font-bold text-gray-900 text-sm leading-tight">${c.name}</p>
+              <p class="text-[11px] text-gray-500">${c.relation}</p>
+              <p class="text-[11px] text-gray-600 font-medium tabular-nums">${c.phone}</p>
+            </div>
+          </div>
+          <a href="tel:${c.phone.replace(/\s+/g, '')}" onclick="showToast('Calling ${c.name}...')" class="w-9 h-9 rounded-full bg-besafe-mint text-besafe-green flex items-center justify-center hover:bg-green-100 active:scale-95 transition" aria-label="Call ${c.name}">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
+            </svg>
+          </a>
+        </div>
+      `).join('');
+    }
+    renderContacts();
+
+    // Add contact modal
+    document.getElementById('addContactBtn').addEventListener('click', () => {
+      openModal('Add Trusted Contact', `
+        <form id="addContactForm" class="flex flex-col gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Full Name</label>
+            <input required id="newContactName" type="text" placeholder="e.g., Zainab Ali" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-besafe-green focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number</label>
+            <input required id="newContactPhone" type="tel" placeholder="+92 3XX XXXXXXX" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-besafe-green focus:outline-none text-sm" />
+          </div>
+          <button type="submit" class="mt-2 w-full py-2.5 rounded-xl bg-besafe-green text-white font-bold text-sm hover:bg-green-700 transition">Save Contact</button>
+        </form>
+      `);
+      document.getElementById('addContactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newContactName').value.trim();
+        const phone = document.getElementById('newContactPhone').value.trim();
+        if (!name || !phone) return;
+        const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        contacts.unshift({ id: Date.now(), name, relation: 'Trusted Circle', phone, initials, color: 'bg-purple-100 text-purple-700' });
+        renderContacts();
+        closeModal();
+        showToast(`${name} added to Trusted Circle`);
+      });
+    });
+
+    // ---------------- FEATURE CARDS ----------------
+    function openSafeGuardModal() {
+      openModal('Safe Guard Booking', `
+        <p class="text-xs text-gray-500 mb-3">Request a verified safety escort to accompany you or monitor your trip.</p>
+        <div class="flex flex-col gap-2.5">
+          <div class="p-3 rounded-2xl border border-emerald-200 bg-besafe-mint flex items-center justify-between">
+            <div>
+              <p class="font-bold text-gray-900 text-sm">Verified Guard Escort</p>
+              <p class="text-[11px] text-gray-600">ETA ~6 mins · Live GPS check-ins</p>
+            </div>
+            <span class="text-xs font-bold text-besafe-green">Available</span>
+          </div>
+          <button id="confirmGuardBtn" class="w-full py-3 rounded-xl bg-besafe-green text-white font-bold text-sm shadow-sm hover:bg-green-700 active:scale-[0.99] transition">
+            Book Safe Guard Now
+          </button>
+        </div>
+      `);
+      document.getElementById('confirmGuardBtn').addEventListener('click', () => {
+        closeModal();
+        showToast('Safe Guard escort requested! ETA 6 mins.');
+      });
+    }
+
+    function openUnsafeModal() {
+      openModal('Nearby Unsafe Area Alerts', `
+        <div class="flex flex-col gap-2.5">
+          <div class="p-3 rounded-2xl bg-red-50 border border-red-100">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-red-700">High Caution · 0.6 km away</span>
+              <span class="text-[10px] text-red-500">12m ago</span>
+            </div>
+            <p class="text-xs text-gray-700 mt-1">Poor street lighting reported near North Bypass pedestrian crossing.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-100">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-800">Moderate Alert · 1.4 km away</span>
+              <span class="text-[10px] text-amber-600">45m ago</span>
+            </div>
+            <p class="text-xs text-gray-700 mt-1">Traffic congestion and road closure near Main Market Ave.</p>
+          </div>
+        </div>
+      `);
+    }
+
+    document.querySelectorAll('[data-action="safeguard"]').forEach(b => b.addEventListener('click', openSafeGuardModal));
+    document.querySelectorAll('[data-action="unsafe"]').forEach(b => b.addEventListener('click', openUnsafeModal));
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // ---------------- NAV, HEADER & DRAWER ----------------
+    navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.nav)));
+    document.getElementById('logoHomeBtn').addEventListener('click', () => switchTab('home'));
+
+    document.getElementById('menuBtn').addEventListener('click', () => drawerBackdrop.classList.remove('hidden'));
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => drawerBackdrop.classList.add('hidden'));
+    drawerBackdrop.addEventListener('click', (e) => { if (e.target === drawerBackdrop) drawerBackdrop.classList.add('hidden'); });
+
+    document.querySelectorAll('[data-drawer-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.dataset.drawerTab);
+        drawerBackdrop.classList.add('hidden');
+      });
+    });
+    document.getElementById('drawerSafeGuardBtn').addEventListener('click', () => {
+      drawerBackdrop.classList.add('hidden');
+      openSafeGuardModal();
+    });
+    document.getElementById('drawerUnsafeBtn').addEventListener('click', () => {
+      drawerBackdrop.classList.add('hidden');
+      openUnsafeModal();
+    });
+
+    document.getElementById('bellBtn').addEventListener('click', () => {
+      document.getElementById('notifDot').classList.add('hidden');
+      openModal('Safety Notifications', `
+        <div class="flex flex-col gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-besafe-mint border border-emerald-100">
+            <p class="font-bold text-emerald-900">Watch Connected</p>
+            <p class="text-emerald-700 mt-0.5">BeSAFE Watch S2 synced successfully (82% battery).</p>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
+            <p class="font-bold text-gray-900">Trusted Circle Ready</p>
+            <p class="text-gray-600 mt-0.5">3 primary contacts are active and verified.</p>
+          </div>
+        </div>
+      `);
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+    // Generic switches in Smartwatch tab
+    document.querySelectorAll('[data-generic-toggle="true"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-checked') !== 'true';
+        setSwitchUI(btn, next);
+      });
+    });
+
+    // Live Share toggle in Location tab
+    const toggleLiveShare = document.getElementById('toggleLiveShare');
+    const gpsStatusBadge = document.getElementById('gpsStatusBadge');
+    toggleLiveShare.addEventListener('click', () => {
+      const next = toggleLiveShare.getAttribute('aria-checked') !== 'true';
+      setSwitchUI(toggleLiveShare, next);
+      gpsStatusBadge.innerHTML = next
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-besafe-green animate-pulse"></span> Live'
+        : 'Paused';
+      gpsStatusBadge.className = next
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-green-100 text-besafe-green flex items-center gap-1.5'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500';
+      showToast(next ? 'Live location sharing enabled' : 'Live sharing paused');
+    });
+
+    // Copy Link button (iframe-safe fallback)
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const el = document.createElement('textarea');
+      el.value = 'https://besafe.app/live/ayesha-24.8607-67.0011';
+      document.body.appendChild(el);
+      el.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(el);
+      showToast('Live tracking link copied!');
+    });
+
+    // Watch test button
+    document.getElementById('pairWatchBtn').addEventListener('click', () => {
+      showToast('Vibration signal sent to BeSAFE Watch S2');
+    });
+  </script>
+</body>
+</html>
